@@ -6,6 +6,8 @@
 
 var PLUGIN_ID = "blackcode.omadistro"
 var MENU_ID = "omarchy.menu"
+// The menu's barWidget entry point (its manifest.json), used when Omarchy has not compiled it.
+var MENU_ENTRY = "BarWidget.qml"
 
 var LOGOS = [
   { name: "Omarchy", file: "menu-omarchy" }, { name: "Arch", file: "menu-arch" },
