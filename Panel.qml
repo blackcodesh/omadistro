@@ -36,7 +36,15 @@ Item {
   property var service: null
   property int registryAttempts: 0
   readonly property bool registryLost: registry === null && registryAttempts >= 20
-  readonly property var hostComponent: componentFor(Logos.MENU_ID, registry ? registry.revision : 0)
+  readonly property var hostEntry: entryFor(Logos.MENU_ID, registry ? registry.revision : 0)
+  // Omarchy 4.6+ compiles a widget only while it is placed on the bar, and the hosted menu
+  // is not, so its entry has no component: build it from the menu's own source instead.
+  readonly property string hostDir: hostEntry && !hostEntry.component && hostEntry.metadata && hostEntry.metadata.sourceDir
+    ? String(hostEntry.metadata.sourceDir) : ""
+  readonly property var builtHost: hostDir !== "" ? Qt.createComponent("file://" + hostDir + "/" + Logos.MENU_ENTRY) : null
+  readonly property var hostComponent: !hostEntry ? null
+    : hostEntry.component ? hostEntry.component
+    : builtHost && builtHost.status === Component.Ready ? builtHost : null
   readonly property string problem: registryLost ? "OmaDistro could not reach the widget registry"
     : registry !== null && hostComponent === null ? "Omarchy has no menu widget"
     : ""
@@ -57,11 +65,10 @@ Item {
     registry = own && own.barWidgetRegistry ? own.barWidgetRegistry : null
   }
 
-  function componentFor(id, revision) {
+  function entryFor(id, revision) {
     if (!registry || !registry.widgets) return null
     var key = bar && typeof bar.canonicalWidgetId === "function" ? bar.canonicalWidgetId(id) : id
-    var entry = registry.widgets[key]
-    return entry ? entry.component : null
+    return registry.widgets[key] || null
   }
 
   // What Bar.qml injects into every widget; the hosted menu is not told it is hosted.
